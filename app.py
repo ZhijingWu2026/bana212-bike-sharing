@@ -148,12 +148,12 @@ with interactive:
                         index=hours.index(8), format_func=lambda h: f'{h:02d}:00')
     row = test_day[test_day['hr'] == hour]
     st.caption('Each method uses the inputs from the selected test record.')
-    a, b = st.columns(2)
-    a.markdown('**Predicted rentals per hour**')
-    for method in ('Historical Average', 'Linear Regression', 'Random Forest'):
-        a.metric(method, f'{predict(method, row, bundle):,.1f}')
+    st.markdown('**Predicted rentals per hour**')
+    methods = ('Historical Average', 'Linear Regression', 'Random Forest')
+    for column, method in zip(st.columns(3), methods):
+        column.metric(method, f'{predict(method, row, bundle):,.1f}', border=True)
     actual = int(row['cnt'].iloc[0])
-    b.metric('Actual rental events', f'{actual:,}')
+    st.metric('Actual rental events', f'{actual:,}', border=True)
     with st.expander('View all model inputs'):
         st.dataframe(row[bundle['features']],hide_index=True,width='stretch')
         st.caption('yr: 0 = 2011, 1 = 2012; season: 1–4; weekday: 0 = Sunday; holiday and workingday: 0/1. Weather: 1 = clear, 2 = mist, 3 = light rain/snow.')

@@ -141,11 +141,16 @@ with performance:
 
 with interactive:
     st.subheader('Compare predictions with actual rentals')
-    test_day = df[(df['dteday'] == pd.Timestamp('2012-10-01')) &
-                  df['timestamp'].isin(predictions['timestamp'])]
+    test_rows = df[df['timestamp'].isin(predictions['timestamp'])]
+    test_dates = sorted(test_rows['dteday'].dt.date.unique())
+    if st.button('Random test day'):
+        st.session_state['test_day'] = test_dates[np.random.randint(len(test_dates))]
+    chosen_date = st.selectbox('Test date', test_dates, key='test_day')
+    test_day = test_rows[test_rows['dteday'].dt.date == chosen_date]
     hours = sorted(test_day['hr'].tolist())
-    hour = st.selectbox('Recorded hour · October 1, 2012', hours,
-                        index=hours.index(8), format_func=lambda h: f'{h:02d}:00')
+    default_hour = hours.index(8) if 8 in hours else 0
+    hour = st.selectbox('Recorded hour', hours, index=default_hour,
+                        format_func=lambda h: f'{h:02d}:00')
     row = test_day[test_day['hr'] == hour]
     st.caption('Each method uses the inputs from the selected test record.')
     st.markdown('**Predicted rentals per hour**')

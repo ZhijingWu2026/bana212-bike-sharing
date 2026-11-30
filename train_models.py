@@ -16,7 +16,7 @@ import sklearn
 
 ROOT = Path(__file__).resolve().parent
 notebook = json.loads((ROOT / 'notebook.ipynb').read_text())
-namespace = {}
+namespace = {"display": print}
 # The notebook expects hour.csv in its working directory.
 os.chdir(ROOT)
 with contextlib.redirect_stdout(io.StringIO()):
@@ -29,8 +29,6 @@ bundle = {
     'encoder': n['encoder'], 'Linear Regression': n['lr'], 'Random Forest': n['rf'],
     'average': n['average'], 'global_mean': float(n['y_past'].mean()),
     'cat_cols': n['cat_cols'], 'num_cols': n['num_cols'], 'features': n['features'],
-    'numeric_means': n['past'][n['num_cols']].mean().to_dict(),
-    'example': n['example'],
 }
 # Saved artifacts live beside app.py for straightforward deployment.
 joblib.dump(bundle, ROOT / 'models.joblib', compress=3)
@@ -54,11 +52,8 @@ metadata = {
         'Random Forest': {'n_estimators': 100, 'max_depth': n['best_depth'], 'min_samples_leaf': 2, 'random_state': 42},
     },
     'validation_depths': {'10': float(n['validation_errors'][0]), 'None': float(n['validation_errors'][1])},
-    'reference_predictions': {'recorded_rf':float(n['rf'].predict(n['example_X'])[0]),
-                              'hour14_rf':float(n['rf'].predict(n['scenario_X'])[0])},
 }
 (ROOT/'metadata.json').write_text(json.dumps(metadata,indent=2))
 assert np.isclose(n['rf_rmse'],95.22,atol=.01)
-assert np.isclose(metadata['reference_predictions']['recorded_rf'],621.5,atol=.1)
 print(n['results'].round(2).to_string(index=False))
 print('Saved models and results matching the simplified notebook.')

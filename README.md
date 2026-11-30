@@ -29,15 +29,15 @@ Official deployment documentation: https://docs.streamlit.io/deploy/streamlit-co
 - **Executive summary:** data, business question, approach, results and limits.
 - **Descriptive analytics:** hourly, monthly and weather charts, each with explanatory captions.
 - **Model performance:** chronological split, test metrics, error comparison, actual-versus-predicted plot, high-demand diagnostics and selected model settings.
-- **Interactive prediction:** choose a saved model and use a recorded case, change its hour, or construct a custom scenario. Custom calendar variables come from the chosen date, while unspecified numeric weather variables use pre-test means.
+- **Interactive prediction:** select a recorded test date or sample one with **Random test day**. Choose a recorded hour to compare all three predictions with the actual rental count.
 
 ## Demo in class
 
-Open Interactive prediction and choose Random Forest.
+Open [the app](https://bana212-bike-sharing.streamlit.app/) and go to **Interactive prediction**.
 
-1. Recorded demo: October 1, 2012, 08:00. Predicted rentals: about **621.5**. Actual: **784**.
-2. Change the hour: 14:00, keeping the other model inputs fixed. Predicted rentals: about **114.1**. This is hypothetical, so no actual outcome is shown.
-3. Optionally choose another model. Historical Average uses only hour and working-day status, so weather changes do not affect it.
+1. Click **Random test day** to sample a recorded date from October–December 2012, or pick a date from the list.
+2. Choose a **Recorded hour**. The three predictions appear in one row, with the actual rental count below.
+3. Select another recorded hour to compare predictions again. Check **Model performance** for results across the full test period.
 
 ## Results and reproducibility
 
@@ -73,7 +73,7 @@ In Colab, upload `hour.csv` as `hour.csv` beside the notebook before running it.
 
 ## Limitations
 
-This is a historical study of one city, not a present-day forecast. Weather inputs are observed; real advance forecasts would need forecast weather and evaluation. There are 165 unrecorded hours and only three severe-weather records. Counts do not establish station-level inventory or repositioning needs. An earlier exploratory version examined the test quarter, so the evaluation is not a fresh independent confirmation. High-demand test hours still show substantial underprediction. Hypothetical input changes do not measure causal effects; custom temperature and mean apparent temperature can form unusual combinations.
+This is a historical study of one city, not a present-day forecast. Weather inputs are observed; real advance forecasts would need forecast weather and evaluation. There are 165 unrecorded hours and only three severe-weather records. Counts do not establish station-level inventory or repositioning needs. An earlier exploratory version examined the test quarter, so the evaluation is not a fresh independent confirmation. High-demand test hours still show substantial underprediction.
 
 ## Attribution
 

@@ -141,12 +141,18 @@ with performance:
 
 with interactive:
     st.subheader('Try the saved models')
-    st.write('Choose a model and scenario. Predictions update from saved models without retraining.')
-    selected = st.selectbox('Prediction model',['Random Forest','Linear Regression','Historical Average'],key='prediction_model')
+    st.write('Choose a scenario to compare predictions from the three saved methods.')
     mode = st.radio('Scenario',['Recorded demo','Change the hour','Custom scenario'],horizontal=True,key='scenario_mode')
     row = bundle['example'].copy()
     if mode == 'Recorded demo':
-        st.write('Recorded test case: October 1, 2012 at 08:00. All inputs use the historical observation.')
+        test_rows = df[df['timestamp'].isin(predictions['timestamp'])]
+        test_day = test_rows[test_rows['dteday'] == pd.Timestamp('2012-10-01')]
+        hour = st.selectbox('Recorded hour · October 1, 2012',
+                            sorted(test_day['hr'].tolist()),
+                            index=test_day['hr'].tolist().index(8),
+                            format_func=lambda h: f'{h:02d}:00')
+        row = test_day[test_day['hr'] == hour].copy()
+        st.caption('Each hour uses its recorded weather and actual rental count.')
     elif mode == 'Change the hour':
         row['hr'] = st.slider('Hypothetical hour',0,23,14,key='demo_hour')
         st.write('Only the hour differs from the recorded demo. All other model inputs stay fixed, and no actual outcome is assigned to this hypothetical case.')
@@ -165,17 +171,16 @@ with interactive:
         row['hum'] = st.slider('Normalized humidity',0.0,1.0,float(bundle['numeric_means']['hum']),step=.01,key='humidity')
         st.caption('Apparent temperature and wind speed stay at pre-test averages. Calendar fields follow the selected historical date. Values are in the dataset’s normalized units, not degrees Celsius. Severe weather is excluded from this interface because only three observations exist.')
         st.info('This is a hypothetical input combination, even when its date matches a recorded day. Independent temperature settings can create unusual combinations with mean apparent temperature; use the recorded demo for an internally observed case.')
-    value = predict(selected,row,bundle)
-    a,b = st.columns(2)
-    a.metric('Predicted rental events per hour',f'{value:,.1f}')
+    a, b = st.columns(2)
+    a.markdown('**Predicted rentals per hour**')
+    for method in ('Historical Average', 'Linear Regression', 'Random Forest'):
+        a.metric(method, f'{predict(method, row, bundle):,.1f}')
     if mode == 'Recorded demo':
         actual = int(row['cnt'].iloc[0])
-        b.metric('Actual rental events',f'{actual:,}')
-        st.caption(f'Prediction minus actual: {value-actual:+.1f} rentals. A negative value means underprediction.')
+        b.metric('Actual rental events', f'{actual:,}')
     else:
-        b.markdown('**Hypothetical scenario**\n\nNo verified actual outcome.')
-    if selected == 'Historical Average':
-        st.caption('This baseline uses only working-day status and hour. Changing weather or numerical weather inputs will not change its prediction.')
+        b.markdown('**Hypothetical scenario**\n\nNo actual rental count for these inputs.')
+    st.caption('Historical Average uses the hour and working-day status.')
     st.caption('These are historical demand estimates, not present-day forecasts, causal effects, or required bicycle inventory.')
     with st.expander('View all model inputs'):
         st.dataframe(row[bundle['features']],hide_index=True,width='stretch')

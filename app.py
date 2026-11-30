@@ -140,48 +140,20 @@ with performance:
     st.download_button('Download test metrics',results.to_csv(index=False),'test_results.csv','text/csv')
 
 with interactive:
-    st.subheader('Try the saved models')
-    st.write('Choose a scenario to compare predictions from the three saved methods.')
-    mode = st.radio('Scenario',['Recorded demo','Change the hour','Custom scenario'],horizontal=True,key='scenario_mode')
-    row = bundle['example'].copy()
-    if mode == 'Recorded demo':
-        test_rows = df[df['timestamp'].isin(predictions['timestamp'])]
-        test_day = test_rows[test_rows['dteday'] == pd.Timestamp('2012-10-01')]
-        hour = st.selectbox('Recorded hour · October 1, 2012',
-                            sorted(test_day['hr'].tolist()),
-                            index=test_day['hr'].tolist().index(8),
-                            format_func=lambda h: f'{h:02d}:00')
-        row = test_day[test_day['hr'] == hour].copy()
-        st.caption('Each hour uses its recorded weather and actual rental count.')
-    elif mode == 'Change the hour':
-        row['hr'] = st.slider('Hypothetical hour',0,23,14,key='demo_hour')
-        st.write('Only the hour differs from the recorded demo. All other model inputs stay fixed, and no actual outcome is assigned to this hypothetical case.')
-    else:
-        a,b = st.columns(2)
-        chosen_date = a.date_input('Historical calendar date',value=date(2012,10,1),min_value=date(2011,1,1),max_value=date(2012,12,31),key='date')
-        hour = b.slider('Hour of day',0,23,8,key='custom_hour')
-        # Derive mutually consistent calendar variables from an observed date.
-        row = df[df['dteday'].dt.date == chosen_date].iloc[[0]].copy()
-        for col in ['temp','atemp','hum','windspeed']:
-            row[col] = bundle['numeric_means'][col]
-        row['hr'] = hour
-        options = {'Clear / partly cloudy':1,'Mist / cloudy':2,'Light rain / snow':3}
-        row['weathersit'] = options[st.selectbox('Weather category',list(options),key='weather')]
-        row['temp'] = st.slider('Normalized temperature',0.0,1.0,float(bundle['numeric_means']['temp']),step=.01,key='temp')
-        row['hum'] = st.slider('Normalized humidity',0.0,1.0,float(bundle['numeric_means']['hum']),step=.01,key='humidity')
-        st.caption('Apparent temperature and wind speed stay at pre-test averages. Calendar fields follow the selected historical date. Values are in the dataset’s normalized units, not degrees Celsius. Severe weather is excluded from this interface because only three observations exist.')
-        st.info('This is a hypothetical input combination, even when its date matches a recorded day. Independent temperature settings can create unusual combinations with mean apparent temperature; use the recorded demo for an internally observed case.')
+    st.subheader('Compare predictions with actual rentals')
+    test_day = df[(df['dteday'] == pd.Timestamp('2012-10-01')) &
+                  df['timestamp'].isin(predictions['timestamp'])]
+    hours = sorted(test_day['hr'].tolist())
+    hour = st.selectbox('Recorded hour · October 1, 2012', hours,
+                        index=hours.index(8), format_func=lambda h: f'{h:02d}:00')
+    row = test_day[test_day['hr'] == hour]
+    st.caption('Each method uses the inputs from the selected test record.')
     a, b = st.columns(2)
     a.markdown('**Predicted rentals per hour**')
     for method in ('Historical Average', 'Linear Regression', 'Random Forest'):
         a.metric(method, f'{predict(method, row, bundle):,.1f}')
-    if mode == 'Recorded demo':
-        actual = int(row['cnt'].iloc[0])
-        b.metric('Actual rental events', f'{actual:,}')
-    else:
-        b.markdown('**Hypothetical scenario**\n\nNo actual rental count for these inputs.')
-    st.caption('Historical Average uses the hour and working-day status.')
-    st.caption('These are historical demand estimates, not present-day forecasts, causal effects, or required bicycle inventory.')
+    actual = int(row['cnt'].iloc[0])
+    b.metric('Actual rental events', f'{actual:,}')
     with st.expander('View all model inputs'):
         st.dataframe(row[bundle['features']],hide_index=True,width='stretch')
         st.caption('yr: 0 = 2011, 1 = 2012; season: 1–4; weekday: 0 = Sunday; holiday and workingday: 0/1. Weather: 1 = clear, 2 = mist, 3 = light rain/snow.')

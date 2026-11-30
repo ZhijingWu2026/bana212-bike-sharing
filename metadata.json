@@ -2,7 +2,7 @@
   "python": "3.13.14",
   "sklearn": "1.9.1",
   "dataset_sha256": "e03de4ee4ef4dc376ac6e04bf829673c6269e8eba5c60fa121640fa2f829504f",
-  "notebook_sha256": "bb945fdc1825e8593718e1b44bc97379da35dbb8925bb0d510aaecba4cd9f78b",
+  "notebook_sha256": "5094ff360a39c5972d0ee8d00bf05adfdf7256313c7ee1392a8801f57b9b1a73",
   "training_rows": 13003,
   "validation_rows": 2208,
   "test_rows": 2168,
@@ -31,9 +31,5 @@
   "validation_depths": {
     "10": 127.45182760030823,
     "None": 105.9971835585972
-  },
-  "reference_predictions": {
-    "recorded_rf": 621.4782301587302,
-    "hour14_rf": 114.05595238095239
   }
 }

@@ -27,8 +27,8 @@ Official deployment documentation: https://docs.streamlit.io/deploy/streamlit-co
 ## App sections
 
 - **Executive summary:** data, business question, approach, results and limits.
-- **Descriptive analytics:** hourly, monthly and weather charts, each with explanatory captions.
-- **Model performance:** chronological split, test metrics, error comparison, actual-versus-predicted plot, high-demand diagnostics and selected model settings.
+- **Descriptive analytics:** hourly and weather charts, each with explanatory captions.
+- **Model performance:** chronological split, test metrics, error comparison, actual-versus-predicted plot for the first test week, and selected model settings.
 - **Interactive prediction:** select a recorded test date or sample one with **Random test day**. Choose a recorded hour to compare all three predictions with the actual rental count.
 
 ## Demo in class
@@ -43,11 +43,11 @@ Open [the app](https://bana212-bike-sharing.streamlit.app/) and go to **Interact
 
 The model settings and results match `notebook.ipynb`:
 
-| Method | MAE | RMSE | R² |
-|---|---:|---:|---:|
-| Historical Average | 79.95 | 119.59 | 0.65 |
-| Linear Regression | 88.94 | 121.36 | 0.64 |
-| Random Forest | 66.19 | 95.22 | 0.78 |
+| Method | MAE | RMSE |
+|---|---:|---:|
+| Historical Average | 79.95 | 119.59 |
+| Linear Regression | 88.94 | 121.36 |
+| Random Forest | 66.19 | 95.22 |
 
 Training: Jan 2011–Jun 2012. Validation: Jul–Sep 2012. Test: Oct–Dec 2012. Validation compares forest depths 10 and unrestricted, then final models refit on all pre-test records. The encoder retains categories learned from training only. The forest uses 100 trees, minimum leaf size 2, and random seed 42.
 

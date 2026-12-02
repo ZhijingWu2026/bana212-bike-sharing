@@ -28,8 +28,8 @@ Official deployment documentation: https://docs.streamlit.io/deploy/streamlit-co
 
 - **Executive summary:** data, business question, approach, results and limits.
 - **Descriptive analytics:** hourly and weather charts, each with explanatory captions.
-- **Model performance:** chronological split, test metrics, error comparison, actual-versus-predicted plot for the first test week, and selected model settings.
-- **Interactive prediction:** select a recorded test date or sample one with **Random test day**. Choose a recorded hour to compare all three predictions with the actual rental count.
+- **Model performance:** chronological split, test MAE, RMSE, and R², a comparison of actual and predicted rentals in the first test week, high-demand errors, and settings for all three methods.
+- **Interactive prediction:** choose a recorded test date and hour to compare all three predictions with actual rentals. Use **What-if prediction** to select one method and adjust the hour, day type, weather, temperature, and humidity.
 
 ## Demo in class
 
@@ -39,15 +39,19 @@ Open [the app](https://bana212-bike-sharing.streamlit.app/) and go to **Interact
 2. Choose a **Recorded hour**. The three predictions appear in one row, with the actual rental count below.
 3. Select another recorded hour to compare predictions again. Check **Model performance** for results across the full test period.
 
+To try a hypothetical scenario, scroll to **What-if prediction**. Select a method and change the conditions. The app uses typical pre-test values for season, month, and wind speed, fixes the year to 2012, and estimates feels-like temperature from the selected temperature. The output is a scenario estimate. The Historical Average uses only the hour and working-day status.
+
 ## Results and reproducibility
 
 The model settings and results match `notebook.ipynb`:
 
-| Method | MAE | RMSE |
-|---|---:|---:|
-| Historical Average | 79.95 | 119.59 |
-| Linear Regression | 88.94 | 121.36 |
-| Random Forest | 66.19 | 95.22 |
+| Method | MAE | RMSE | R² |
+|---|---:|---:|---:|
+| Historical Average | 79.95 | 119.59 | 0.65 |
+| Linear Regression | 88.94 | 121.36 | 0.64 |
+| Random Forest | 66.19 | 95.22 | 0.78 |
+
+Random Forest had the lowest test MAE and RMSE. Its RMSE was about 20% lower than the historical-average baseline. During high-demand test hours, it underestimated actual demand by about 162 rental events per hour on average.
 
 Training: Jan 2011–Jun 2012. Validation: Jul–Sep 2012. Test: Oct–Dec 2012. Validation compares forest depths 10 and unrestricted, then final models refit on all pre-test records. The encoder retains categories learned from training only. The forest uses 100 trees, minimum leaf size 2, and random seed 42.
 
@@ -65,9 +69,9 @@ In Colab, upload `hour.csv` as `hour.csv` beside the notebook before running it.
 - `notebook.ipynb`: analysis with saved outputs.
 - `train_models.py`: offline training and export.
 - `models.joblib`: encoder, fitted regression models, saved historical means and defaults.
-- `metadata.json`: model settings, reference predictions, versions and source hashes.
+- `metadata.json`: model settings, validation scores, versions, and source hashes.
 - `hour.csv`: UCI hourly source data.
-- Other `*.csv`: notebook-derived evaluation outputs.
+- `test_results.csv`, `test_predictions.csv`, `validation_results.csv`, and `peak_results.csv`: notebook-derived evaluation outputs.
 - `requirements.txt`: pinned environment.
 - `commuter_scene.png`: Original minimalist bicycle and Washington, D.C. illustration from the presentation (AI-generated).
 
